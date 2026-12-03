@@ -67,6 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .side{position:sticky;top:78px}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}.nav{position:static}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2 .tn{text-transform:none;letter-spacing:0}
 .card h2{display:flex;align-items:center;gap:10px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
 .step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--font-num);font-size:.85rem;letter-spacing:0;flex:none}
 .hint{color:var(--muted);font-size:.88rem;margin:0}
@@ -239,7 +240,7 @@ const catBlock=()=>'<p class="scalehint">Per ogni voce scegli da 0 a 5: <b>0</b>
 const TOOLS={
  'bpco-terapia':{left:()=>
    card(1,'Diagnosi',sel('b_spiro','Spirometria con VEMS/CVF < 0,7 post-broncodilatatore',[['si','Sì, confermata'],['no','No / non eseguita']])+num('b_fev1','VEMS % predetto (post-BD)','es. 58','min="10" max="130"'))+
-   card(2,'Dispnea · mMRC',lbl('Scegli la frase che descrive meglio il paziente')+mmBlock()+'<p class="hint">Basta uno dei due questionari (mMRC o CAT). Se li compili entrambi, conta il risultato più alto.</p>')+
+   card(2,'Dispnea · <span class="tn">mMRC</span>',lbl('Scegli la frase che descrive meglio il paziente')+mmBlock()+'<p class="hint">Basta uno dei due questionari (mMRC o CAT). Se li compili entrambi, conta il risultato più alto.</p>')+
    card(3,'Sintomi · CAT (COPD Assessment Test)',catBlock())+
    card(4,'Rischio',  '<div class="fields">'+sel('b_exac','Riacutizzazioni moderate/gravi (ultimo anno)',[['0','0'],['1','1'],['2','≥ 2']])+sel('b_hosp','Ricoveri per riacutizzazione',[['0','0'],['1','≥ 1']])+'</div>')+
    card(5,'Profilo per l\'ICS','<div class="fields">'+num('b_eos','Eosinofili (cell/µL)','es. 250','min="0" step="10"')+sel('b_asm','Storia di asma',[['no','No'],['si','Sì']])+sel('b_pneu','Polmoniti ricorrenti',[['no','No'],['si','Sì']])+sel('b_br','Bronchite cronica',[['no','No'],['si','Sì']])+'</div>')+
