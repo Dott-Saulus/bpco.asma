@@ -191,7 +191,7 @@ ul.plain{margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:6p
 
 <main id="tools"></main>
 
-<p class="foot">Strumento di supporto decisionale a scopo formativo e organizzativo, basato sul report GOLD 2027 (principali aggiornamenti) e su GINA 2026. Non sostituisce il giudizio clinico: dosi, indicazioni e rimborsabilità vanno verificate su scheda tecnica e note AIFA vigenti (per la BPCO: Nota 99). I dati restano nella pagina e non vengono salvati né inviati.</p>
+<p class="foot">Strumento di supporto decisionale a scopo formativo e organizzativo, basato sui report GOLD 2027 e GINA 2026. Non sostituisce il giudizio clinico: dosi, indicazioni e rimborsabilità vanno verificate su scheda tecnica e note AIFA vigenti (per la BPCO: Nota 99). I dati restano nella pagina e non vengono salvati né inviati.</p>
 </div>
 
 <script>
@@ -276,7 +276,7 @@ function cB(){
   if(S.b_spiro==='no'){
     o.alerts.push(['danger','<strong>Diagnosi non confermata.</strong> Senza spirometria non si avvia la terapia di mantenimento.']);
     o.head={pill:'Da confermare',cls:'g2',big:'?',sub:'Spirometria mancante',ring:[3,0]};
-    o.reg={big:'Esegui la spirometria',rows:[['Pre-BD VEMS/CVF ≥ 0,7','BPCO esclusa: cercare altre cause. Con sintomi, TC alterata, DLCO ridotta o PRISm: pre-BPCO, monitora e ripeti la spirometria'],['Pre-BD VEMS/CVF < 0,7','Ripetere dopo broncodilatatore: conferma se < 0,7']]};
+    o.reg={big:'Esegui la spirometria',rows:[['Pre-BD VEMS/CVF ≥ 0,7','BPCO esclusa: cercare altre cause. Con fattori di rischio e sintomi, TC alterata, DLCO ridotta o PRISm (VEMS < 80%): pre-BPCO, monitora con visite e spirometria di controllo'],['Pre-BD VEMS/CVF < 0,7','Ripetere dopo broncodilatatore: conferma se < 0,7; se il valore è tra 0,6 e 0,8 ripeti in un\'altra occasione']]};
     o.text='BPCO: diagnosi non confermata. Spirometria da eseguire prima della terapia di mantenimento.';return o;
   }
   if(!has(m)&&!has(c)){o.empty='Compila il mMRC oppure il CAT (tutte le 8 voci) per classificare il paziente.';return o;}
@@ -285,6 +285,7 @@ function cB(){
   const grade=has(fev)?(fev>=80?'GOLD 1':fev>=50?'GOLD 2':fev>=30?'GOLD 3':'GOLD 4'):'';
   o.head={pill:'Gruppo '+g,cls,big:g,sub:(hS?'Molti sintomi':'Pochi sintomi')+' · '+(hR?'alto rischio':'basso rischio')+(grade?' · '+grade:''),ring:[3,{A:1,B:2,E:3}[g]]};
   o.extra='<div class="abe">'+['A','B','E'].map(x=>'<div class="'+(x===g?'on':'')+'"><b>'+x+'</b>'+({A:'pochi sintomi',B:'molti sintomi',E:'riacutizzazioni'}[x])+'</div>').join('')+'</div>';
+  if(S.b_asm==='si')o.alerts.push(['warn','<strong>Asma concomitante:</strong> si tratta secondo le linee guida dell\'asma e l\'ICS è obbligatorio (vedi lo strumento ASMA).']);
   const th=S.b_th,asm=S.b_asm==='si',pn=S.b_pneu==='si',br=S.b_br==='si';
   const eosKnown=has(eos),e300=eosKnown&&eos>=300,e100=eosKnown&&eos>=100;
   const bigReg=(b,rows)=>{o.reg={big:b,rows:rows};};
@@ -292,13 +293,13 @@ function cB(){
   const issue=hR&&hS?'both':hR?'exac':hS?'dys':'ok';
   const optDys=[['Prima di escalare','Verifica tecnica inalatoria e aderenza; valuta cambio device o molecole'],['Aggiunte','Riabilitazione e attività fisica; considera ensifentrina; cerca altre cause di dispnea']];
   if(th==='none'){
-    if(g==='A'){bigReg('LAMA (monoterapia)',[['Perché','Gruppo A: dal GOLD 2027 il LAMA è la scelta iniziale'],['Se il LAMA non è disponibile o sostenibile','Broncodilatatore a breve durata'],['Al bisogno','SABA'],['Poi','Continua il LAMA se migliora la dispnea; rivaluta a 12–16 settimane']]);o.alerts.push(['warn','<strong>Nota AIFA 99:</strong> il testo vigente recepisce il GOLD 2026 (LABA o LAMA nel gruppo A). Verifica che la prescrizione di un LAMA rientri nei criteri.']);}
+    if(g==='A'){bigReg('LAMA (monoterapia)',[['Perché','Gruppo A: dal GOLD 2027 il LAMA è la scelta iniziale (effetto sulla dispnea in GOLD 1–2)'],['Se il LAMA non è disponibile o sostenibile','Broncodilatatore a breve durata'],['Al bisogno','SABA'],['Poi','Continua il LAMA se migliora la dispnea; rivaluta a 12–16 settimane']]);o.alerts.push(['warn','<strong>Nota AIFA 99:</strong> il testo vigente recepisce il GOLD 2026 (LABA o LAMA nel gruppo A). Verifica che la prescrizione di un LAMA rientri nei criteri.']);}
     else if(g==='B')bigReg('LABA + LAMA in singolo inalatore',[['Al bisogno','SABA'],['Poi','Rivaluta a 12–16 settimane']]);
     else{
       const trip=(e300&&!pn)||asm;
       bigReg(trip?'LABA + LAMA + ICS in singolo inalatore':'LABA + LAMA in singolo inalatore',[
         ['Perché',trip?(asm?'Storia di asma: ICS fortemente a favore':'Eosinofili ≥ 300/µL con riacutizzazioni'):'Gruppo E: base LABA + LAMA'],
-        ['Se riacutizza ancora',eosKnown?(pn?'Polmoniti ricorrenti: ICS sconsigliato':(e100?'Aggiungi ICS (triplice)':'Eosinofili < 100: ICS poco utile; roflumilast o azitromicina')):'Dosa gli eosinofili'],
+        ['Se riacutizza ancora',eosKnown?(pn?'Polmoniti ricorrenti: ICS sconsigliato':(e100?'Aggiungi ICS (triplice)':'Eosinofili < 100: ICS poco utile; roflumilast (VEMS < 50%, bronchite cronica e riacutizzazione grave pregressa) o azitromicina (se non fuma)')):'Dosa gli eosinofili'],
         ['Al bisogno','SABA']]);
       if(!eosKnown)o.alerts.push(['warn','Dosa gli <strong>eosinofili</strong>: guidano l\'aggiunta dell\'ICS.']);
     }
@@ -314,25 +315,25 @@ function cB(){
     if(issue==='ok')bigReg('Continua LABA + LAMA',[['Nota','Controllo a 12–16 settimane']]);
     else if(issue==='dys')bigReg('Ottimizza, non escalare con ICS',optDys);
     else{
-      if(!eosKnown){bigReg('Dosa gli eosinofili',[['Se ≥ 100','Aggiungi ICS (triplice)'],['Se < 100','Roflumilast (VEMS < 50% + bronchite cronica) o azitromicina']]);o.alerts.push(['warn','Servono gli <strong>eosinofili</strong> per decidere.']);}
+      if(!eosKnown){bigReg('Dosa gli eosinofili',[['Se ≥ 100','Aggiungi ICS (triplice)'],['Se < 100','Roflumilast (VEMS < 50%, bronchite cronica e riacutizzazione grave pregressa) o azitromicina (se non fuma)']]);o.alerts.push(['warn','Servono gli <strong>eosinofili</strong> per decidere.']);}
       else if(e100&&!pn)bigReg('Aggiungi ICS: LABA + LAMA + ICS',[['Perché','Riacutizzazioni con eosinofili ≥ 100/µL'],['Come','Singolo inalatore']]);
       else if(e100&&pn)bigReg('ICS sconsigliato: valuta con lo specialista',[['Perché','Polmoniti ricorrenti nonostante eosinofili ≥ 100/µL']]);
-      else bigReg(fev<50&&br?'Roflumilast':'Azitromicina (preferibilmente ex fumatori)',[['Perché','Eosinofili < 100/µL: ICS poco utile'],['Roflumilast','Se VEMS < 50% e bronchite cronica'],['Azitromicina','Preferibilmente ex fumatori']]);
+      else bigReg(fev<50&&br&&ho>=1?'Roflumilast':'Azitromicina (se non fuma)',[['Perché','Eosinofili < 100/µL: ICS poco utile'],['Roflumilast','Se VEMS < 50%, bronchite cronica e riacutizzazione grave pregressa'],['Azitromicina','Se non fuma attualmente']]);
       if(issue==='both')o.reg.rows=o.reg.rows.concat(optDys);
     }
   }else if(th==='laba_ics'){
     if(issue==='exac'||issue==='both'){
-      if(!eosKnown){bigReg('Dosa gli eosinofili',[['Se ≥ 100','Passa a LABA + LAMA + ICS'],['Se < 100','Discuti con lo specialista']]);o.alerts.push(['warn','Servono gli <strong>eosinofili</strong> per decidere.']);}
+      if(!eosKnown){bigReg('Dosa gli eosinofili',[['Se ≥ 100','Passa a LABA + LAMA + ICS'],['Se < 100','Passa a LABA + LAMA']]);o.alerts.push(['warn','Servono gli <strong>eosinofili</strong> per decidere.']);}
       else if(e100)bigReg('Aggiungi LAMA: LABA + LAMA + ICS',[['Perché','Riacutizzazioni recenti con eosinofili ≥ 100/µL']]);
-      else bigReg('Discuti con lo specialista',[['Perché','Riacutizzazioni con eosinofili < 100/µL: beneficio ICS improbabile']]);
+      else bigReg('Passa a LABA + LAMA',[['Perché','Riacutizzazioni con eosinofili < 100/µL: beneficio ICS improbabile']]);
     }else if(issue==='dys')bigReg('Passa a LABA + LAMA',[['Alternativa','LABA + LAMA + ICS se storia di riacutizzazioni con buona risposta all\'ICS']]);
     else bigReg('Continua o passa a LABA + LAMA',[['Continua','Se in passato riacutizzava e rispondeva all\'ICS'],['Passa a LABA + LAMA','Se nessuna riacutizzazione rilevante']]);
   }else{
     if(issue==='ok')bigReg('Continua la triplice',[['Nota','Controllo a 12–16 settimane']]);
     else if(issue==='dys')bigReg('Ottimizza la terapia in corso',optDys);
     else{
-      const rows=[['Opzioni',(fev<50&&br?'Roflumilast (VEMS < 50% + bronchite cronica); ':'')+'azitromicina (preferibilmente ex fumatori)']];
-      if(e300&&(ex>=2||ho>=1))rows.push(['Specialista','Invia per terapia biologica (eosinofili ≥ 300/µL in triplice): dupilumab se bronchite cronica, mepolizumab anche senza']);
+      const rows=[['Opzioni',(fev<50&&br&&ho>=1?'Roflumilast (VEMS < 50%, bronchite cronica, riacutizzazione grave pregressa); ':'')+'azitromicina (se non fuma attualmente)']];
+      if(e300)rows.push(['Specialista','Riacutizzazioni in triplice con eosinofili ≥ 300/µL: valuta biologico (dupilumab se bronchite cronica, mepolizumab anche senza)']);
       if(pn)rows.push(['ICS','Polmoniti ricorrenti: valuta de-escalation']);
       bigReg('Aggiungi terapia anti-riacutizzazioni',rows);
       if(issue==='both')o.reg.rows=o.reg.rows.concat(optDys);
@@ -340,7 +341,7 @@ function cB(){
   }
   o.rx=['Verifica la <strong>Nota AIFA 99</strong> vigente (diagnosi spirometrica, piano terapeutico, ruolo del MMG)','Preferisci il <strong>singolo inalatore</strong>; il device va scelto sulle capacità del paziente (DPI se inspira forte e profondo, MDI con distanziatore se serve coordinazione)','<strong>Fai dimostrare la tecnica</strong> e rivalutala a ogni visita','SABA al bisogno']
     .concat(o.rx);
-  o.todo=['Fumo: counselling ed eventuale terapia','Vaccini: influenza, COVID-19, pneumococco, RSV (> 50 anni o malattia cronica), zoster, Tdap',(g==='A'?'Attività fisica regolare; piano d\'azione scritto':'Riabilitazione respiratoria: prescrivila (sintomi, gruppo E, dopo ogni riacutizzazione); piano d\'azione scritto'),'Una tantum: TC torace senza mdc (inspirazione ed espirazione), se disponibile','Comorbidità: cardiovascolari (rischio alto dopo riacutizzazione), osteoporosi, ansia/depressione','Controllo a 12–16 settimane: spirometria, mMRC/CAT, riacutizzazioni. Obiettivo: stabilità di malattia (nessuna riacutizzazione, sintomi stabili, nessun calo accelerato del VEMS)'];
+  o.todo=['Fumo: counselling ed eventuale terapia','Vaccini: influenza, COVID-19, pneumococco, RSV (≥ 50 anni con BPCO; tutti ≥ 75 anni), zoster, Tdap',(g==='A'?'Attività fisica regolare; piano d\'azione scritto':'Riabilitazione respiratoria: prescrivila (sintomi, gruppo E, dopo ogni riacutizzazione); piano d\'azione scritto'),'Alla valutazione iniziale: TC torace senza mdc con immagini in inspirazione ed espirazione, se disponibile','Comorbidità: cardiovascolari (rischio alto dopo riacutizzazione), osteoporosi, ansia/depressione','Controllo a 12–16 settimane: mMRC/CAT, riacutizzazioni; spirometria almeno una volta l\'anno. Obiettivo: stabilità di malattia (nessuna riacutizzazione, sintomi stabili, nessun calo accelerato del VEMS)'];
   const tM={none:'nessuna/SABA',single:'LABA o LAMA',dual:'LABA+LAMA',laba_ics:'LABA+ICS',triple:'LABA+LAMA+ICS'};
   o.text='BPCO stabile – GOLD 2027\nGruppo '+g+' ('+o.head.sub+')\nmMRC: '+(has(m)?m:'n.d.')+'  CAT: '+(has(c)?c:'n.d.')+'  VEMS%: '+(has(fev)?fev:'n.d.')+'\nRiacutizzazioni mod/gravi: '+ex+'  Ricoveri: '+ho+'  Eosinofili: '+(eosKnown?eos:'n.d.')+'\nTerapia attuale: '+tM[th]+'\n\nProposta: '+o.reg.big+'\n'+o.reg.rows.map(r=>r.join(': ')).join('\n')+'\n\nPrescrizione: Nota AIFA 99; singolo inalatore; tecnica verificata; SABA al bisogno.\nControllo a 12–16 settimane con spirometria.';
   return o;
