@@ -1,4 +1,4 @@
-# BPCO e asma in ambulatorio (GOLD 2026 · GINA 2026)
+# BPCO e ASMA nel setting della medicina generale (GOLD 2027 · GINA 2026)
 
 Pagina web statica, un solo file (`index.html`), senza dipendenze esterne.
 
