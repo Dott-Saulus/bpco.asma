@@ -192,7 +192,7 @@ ul.plain{margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:6p
 
 <main id="tools"></main>
 
-<p class="foot">Strumento di supporto decisionale a scopo formativo e organizzativo, basato sui report GOLD 2027 e GINA 2026. Non sostituisce il giudizio clinico: dosi, indicazioni e rimborsabilità vanno verificate su scheda tecnica e note AIFA vigenti (per la BPCO: Nota 99). I dati restano nella pagina e non vengono salvati né inviati.</p>
+<p class="foot">Strumento di supporto decisionale a scopo formativo e organizzativo, basato sui report GOLD 2027 e GINA 2026. Non sostituisce il giudizio clinico: dosi, indicazioni e rimborsabilità vanno verificate su scheda tecnica e note AIFA vigenti. I dati restano nella pagina e non vengono salvati né inviati.</p>
 </div>
 
 <script>
@@ -294,7 +294,7 @@ function cB(){
   const issue=hR&&hS?'both':hR?'exac':hS?'dys':'ok';
   const optDys=[['Prima di escalare','Verifica tecnica inalatoria e aderenza; valuta cambio device o molecole'],['Aggiunte','Riabilitazione e attività fisica; considera ensifentrina; cerca altre cause di dispnea']];
   if(th==='none'){
-    if(g==='A'){bigReg('LAMA (monoterapia)',[['Perché','Gruppo A: dal GOLD 2027 il LAMA è la scelta iniziale (effetto sulla dispnea in GOLD 1–2)'],['Se il LAMA non è disponibile o sostenibile','Broncodilatatore a breve durata'],['Al bisogno','SABA'],['Poi','Continua il LAMA se migliora la dispnea; rivaluta a 12–16 settimane']]);o.alerts.push(['warn','<strong>Nota AIFA 99:</strong> il testo vigente recepisce il GOLD 2026 (LABA o LAMA nel gruppo A). Verifica che la prescrizione di un LAMA rientri nei criteri.']);}
+    if(g==='A'){bigReg('LAMA (monoterapia)',[['Perché','Gruppo A: dal GOLD 2027 il LAMA è la scelta iniziale (effetto sulla dispnea in GOLD 1–2)'],['Se il LAMA non è disponibile o sostenibile','Broncodilatatore a breve durata'],['Al bisogno','SABA'],['Poi','Continua il LAMA se migliora la dispnea; rivaluta a 12–16 settimane']]);}
     else if(g==='B')bigReg('LABA + LAMA in singolo inalatore',[['Al bisogno','SABA'],['Poi','Rivaluta a 12–16 settimane']]);
     else{
       const trip=(e300&&!pn)||asm;
@@ -340,11 +340,11 @@ function cB(){
       if(issue==='both')o.reg.rows=o.reg.rows.concat(optDys);
     }
   }
-  o.rx=['Verifica la <strong>Nota AIFA 99</strong> vigente (diagnosi spirometrica, piano terapeutico, ruolo del MMG)','Preferisci il <strong>singolo inalatore</strong>; il device va scelto sulle capacità del paziente (DPI se inspira forte e profondo, MDI con distanziatore se serve coordinazione)','<strong>Fai dimostrare la tecnica</strong> e rivalutala a ogni visita','SABA al bisogno']
+  o.rx=['Preferisci il <strong>singolo inalatore</strong>; il device va scelto sulle capacità del paziente (DPI se inspira forte e profondo, MDI con distanziatore se serve coordinazione)','<strong>Fai dimostrare la tecnica</strong> e rivalutala a ogni visita','SABA al bisogno']
     .concat(o.rx);
   o.todo=['Fumo: counselling ed eventuale terapia','Vaccini: influenza, COVID-19, pneumococco, RSV (≥ 50 anni con BPCO; tutti ≥ 75 anni), zoster, Tdap',(g==='A'?'Attività fisica regolare; piano d\'azione scritto':'Riabilitazione respiratoria: prescrivila (sintomi, gruppo E, dopo ogni riacutizzazione); piano d\'azione scritto'),'Alla valutazione iniziale: TC torace senza mdc con immagini in inspirazione ed espirazione, se disponibile','Comorbidità: cardiovascolari (rischio alto dopo riacutizzazione), osteoporosi, ansia/depressione','Controllo a 12–16 settimane: mMRC/CAT, riacutizzazioni; spirometria almeno una volta l\'anno. Obiettivo: stabilità di malattia (nessuna riacutizzazione, sintomi stabili, nessun calo accelerato del VEMS)'];
   const tM={none:'nessuna/SABA',single:'LABA o LAMA',dual:'LABA+LAMA',laba_ics:'LABA+ICS',triple:'LABA+LAMA+ICS'};
-  o.text='BPCO stabile – GOLD 2027\nGruppo '+g+' ('+o.head.sub+')\nmMRC: '+(has(m)?m:'n.d.')+'  CAT: '+(has(c)?c:'n.d.')+'  VEMS%: '+(has(fev)?fev:'n.d.')+'\nRiacutizzazioni mod/gravi: '+ex+'  Ricoveri: '+ho+'  Eosinofili: '+(eosKnown?eos:'n.d.')+'\nTerapia attuale: '+tM[th]+'\n\nProposta: '+o.reg.big+'\n'+o.reg.rows.map(r=>r.join(': ')).join('\n')+'\n\nPrescrizione: Nota AIFA 99; singolo inalatore; tecnica verificata; SABA al bisogno.\nControllo a 12–16 settimane con spirometria.';
+  o.text='BPCO stabile – GOLD 2027\nGruppo '+g+' ('+o.head.sub+')\nmMRC: '+(has(m)?m:'n.d.')+'  CAT: '+(has(c)?c:'n.d.')+'  VEMS%: '+(has(fev)?fev:'n.d.')+'\nRiacutizzazioni mod/gravi: '+ex+'  Ricoveri: '+ho+'  Eosinofili: '+(eosKnown?eos:'n.d.')+'\nTerapia attuale: '+tM[th]+'\n\nProposta: '+o.reg.big+'\n'+o.reg.rows.map(r=>r.join(': ')).join('\n')+'\n\nPrescrizione: singolo inalatore; tecnica verificata; SABA al bisogno.\nControllo a 12–16 settimane con spirometria.';
   return o;
 }
 
