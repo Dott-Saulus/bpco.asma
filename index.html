@@ -158,7 +158,22 @@ ul.plain{margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:6p
 .foot{color:var(--muted);font-size:.84rem;max-width:84ch}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.tool.on{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
-@media print{.nav,.btns{display:none!important}.tool{display:block!important}}
+
+/* prontuario inalatori */
+.pront{margin-top:18px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{font:inherit;font-weight:600;font-size:.93rem;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;min-height:42px}
+.pchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ptbl{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+.ptbl th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.ptbl td{padding:10px 10px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+.ptbl td:first-child{font-weight:600}
+.ptbl .dev{color:var(--muted);font-size:.84rem;display:block;margin-top:2px}
+.pnote{margin:0;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:.92rem}
+.prodlink{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prodlink[hidden]{display:none}
+.btn.small{padding:8px 14px;min-height:40px;font-size:.92rem}
+@media print{.nav,.btns,.pchips{display:none!important}.tool{display:block!important}}
 </style>
 </head>
 <body data-d="bpco">
@@ -438,10 +453,90 @@ function cAx(){
   return o;
 }
 
+
+/* ============ prontuario inalatori ============ */
+const PR={
+LAMA:{t:'LAMA',d:'bpco',note:'Broncodilatatore antimuscarinico a lunga durata: una o due somministrazioni al giorno. Gruppo A: scelta iniziale dal GOLD 2027.',rows:[
+ ['Tiotropio 18 µg','Polvere in capsula','1 capsula/die (dose erogata 10 µg)'],
+ ['Tiotropio 10 µg','Polvere in capsula','1 capsula/die. Stessa dose erogata del tiotropio 18 µg (10 µg): non sommare i due'],
+ ['Tiotropio 2,5 µg/erogazione','Soft mist','2 erogazioni 1 volta/die (5 µg)'],
+ ['Glicopirronio 44 µg','Polvere in capsula','1 capsula/die'],
+ ['Umeclidinio 55 µg','Polvere pre-dosata','1 inalazione/die (dose massima)'],
+ ['Aclidinio 322 µg','Polvere','1 inalazione 2 volte/die']]},
+LABA:{t:'LABA',d:'bpco',note:'Broncodilatatore beta-2 a lunga durata. In BPCO da solo è una scelta di seconda linea (GOLD preferisce LAMA o LABA + LAMA); in asma non va mai usato senza ICS.',rows:[
+ ['Indacaterolo 150 e 300 µg','Polvere in capsula','150 µg 1 capsula/die. 300 µg (dose massima) per dispnea importante, soprattutto BPCO grave'],
+ ['Olodaterolo 2,5 µg/erogazione','Soft mist','2 erogazioni 1 volta/die (5 µg)'],
+ ['Salmeterolo 50 µg','Polvere','1 inalazione 2 volte/die'],
+ ['Formoterolo 4,5 e 9 µg','Polvere','2 inalazioni di 4,5 µg 1–2 volte/die; massimo 4 inalazioni/die di mantenimento'],
+ ['Formoterolo 12 µg','Polvere in capsula','1 capsula 2 volte/die']]},
+LABALAMA:{t:'LABA/LAMA',d:'bpco',note:'Doppia broncodilatazione in singolo inalatore: gruppo B, gruppo E senza indicazione all\'ICS, passaggio da LABA + ICS con eosinofili < 100/µL.',rows:[
+ ['Indacaterolo / glicopirronio 85/43 µg','Polvere in capsula','1 capsula/die, alla stessa ora'],
+ ['Vilanterolo / umeclidinio 22/55 µg','Polvere pre-dosata','1 inalazione/die (dose massima)'],
+ ['Olodaterolo / tiotropio 2,5/2,5 µg per erogazione','Soft mist','2 erogazioni 1 volta/die (5/5 µg); non superare la dose'],
+ ['Formoterolo / aclidinio 12/340 µg','Polvere','1 inalazione 2 volte/die'],
+ ['Formoterolo / glicopirronio 5/7,2 µg per erogazione','Spray pressurizzato (distanziatore possibile)','2 inalazioni 2 volte/die']]},
+LABAICS:{t:'LABA/ICS',d:'bpco',note:'In BPCO non è la combinazione preferita: se serve l\'ICS (riacutizzazioni con eosinofili ≥ 100/µL) il GOLD 2027 indica la triplice. Resta in uso nei pazienti già controllati e con storia di asma.',rows:[
+ ['Beclometasone / formoterolo 100/6 µg','Spray pressurizzato extrafine o polvere','BPCO grave (VEMS < 50%) con riacutizzazioni ripetute: 2 inalazioni 2 volte/die'],
+ ['Budesonide / formoterolo 160/4,5 e 320/9 µg','Polvere o spray','BPCO grave (VEMS < 50%): 2 inalazioni 2 volte/die del 160/4,5; con il 320/9, 1 inalazione 2 volte/die'],
+ ['Salmeterolo / fluticasone propionato 50/500 µg','Polvere','BPCO (VEMS < 60%) con riacutizzazioni: 1 inalazione 2 volte/die'],
+ ['Vilanterolo / fluticasone furoato 92/22 µg','Polvere pre-dosata','BPCO: 1 inalazione/die (il 184/22 non è indicato in BPCO)']]},
+TRIPLA:{t:'LABA/LAMA/ICS',d:'bpco',note:'Triplice in singolo inalatore: gruppo E con eosinofili ≥ 300/µL o storia di asma; aggiunta dell\'ICS alla doppia con eosinofili ≥ 100/µL e riacutizzazioni. Tutti con ICS: attenzione alle polmoniti ricorrenti.',rows:[
+ ['Beclometasone / formoterolo / glicopirronio 87/5/9 µg (spray) o 88/5/9 µg (polvere)','Spray pressurizzato extrafine (distanziatore possibile) o polvere','2 inalazioni 2 volte/die (è anche la dose massima). Da assumere ogni giorno anche se asintomatici'],
+ ['Fluticasone furoato / umeclidinio / vilanterolo 92/55/22 µg','Polvere pre-dosata','1 inalazione 1 volta/die, alla stessa ora'],
+ ['Budesonide / glicopirronio / formoterolo 160/7,2/5 µg per erogazione','Spray pressurizzato (distanziatore possibile)','2 inalazioni 2 volte/die (dose raccomandata e massima)']]},
+ICS:{t:'ICS',d:'asma',note:'ICS da solo: steps 1–2 del Track 2 (ICS quotidiano a basso dosaggio). Le dosi sono quantità giornaliere misurate, non equivalenze di potenza: la tabella GINA è anche nella pagina. Mai LABA senza ICS.',rows:[
+ ['Beclometasone dipropionato','Spray pressurizzato (standard o extrafine)','Basso 200–500 µg/die (standard); 100–200 µg/die (extrafine)'],
+ ['Budesonide','Polvere o spray','Basso 200–400 µg/die'],
+ ['Fluticasone propionato','Spray o polvere','Basso 100–250 µg/die'],
+ ['Ciclesonide','Spray pressurizzato extrafine','Basso 80–160 µg/die']]},
+ICSLABA:{t:'ICS/LABA',d:'asma',note:'Mantenimento regolare (Track 2) con SABA o ICS-SABA al bisogno: steps 3–4. Non adatta al trattamento iniziale dell\'asma con sintomi lievi.',rows:[
+ ['Beclometasone / formoterolo 100/6 e 200/6 µg','Spray pressurizzato extrafine o polvere','100/6: 1–2 inalazioni 2 volte/die, massimo 4/die. 200/6: 2 inalazioni 2 volte/die, solo mantenimento'],
+ ['Budesonide / formoterolo 160/4,5 µg','Polvere o spray','Adulti: 1–2 inalazioni 2 volte/die; alcuni pazienti fino a 4 inalazioni 2 volte/die'],
+ ['Salmeterolo / fluticasone propionato 50/100, 50/250, 50/500 µg','Polvere','1 inalazione 2 volte/die; si parte dal dosaggio più basso adatto'],
+ ['Vilanterolo / fluticasone furoato 92/22 e 184/22 µg','Polvere pre-dosata','Dai 12 anni: 1 inalazione/die; 184/22 se serve un ICS a dose più alta']]},
+MART:{t:'MART / ICS-formoterolo',d:'asma',note:'ICS-formoterolo come mantenimento e come reliever: GINA Track 1 (steps 3–5). Usa lo stesso inalatore per mantenimento e sollievo, senza SABA.',rows:[
+ ['Budesonide / formoterolo 160/4,5 µg','Polvere','Mantenimento 2 inalazioni/die (1+1, oppure 2 insieme; in alcuni casi 2 inalazioni 2 volte/die). Al bisogno 1 inalazione, ripetibile dopo pochi minuti; non più di 6 per volta; di solito max 8/die, fino a 12 per un periodo limitato. Oltre 8/die: visita'],
+ ['Beclometasone / formoterolo 100/6 µg','Spray pressurizzato extrafine','Il 100/6 è il dosaggio per mantenimento e al bisogno (il 200/6 solo mantenimento): posologia sulla scheda tecnica del singolo prodotto']]},
+TRIPLA_A:{t:'ICS/LABA/LAMA',d:'asma',note:'Terza classe solo per asma non controllato nonostante ICS-LABA a dose media o alta con riacutizzazioni, dopo verifica di tecnica, aderenza e fattori modificabili: nello step 5 è uno scenario da specialista.',rows:[
+ ['Beclometasone / formoterolo / glicopirronio 87/5/9 o 172/5/9 µg','Spray pressurizzato extrafine','2 inalazioni 2 volte/die. Per adulti non controllati con LABA + ICS a dose media/alta e almeno una riacutizzazione nell\'anno'],
+ ['Indacaterolo / glicopirronio / mometasone 114/46/136 µg erogati','Polvere in capsula','1 capsula/die (dose massima). Prescrizione su centri ospedalieri o specialisti (RRL)']]}
+};
+const PDOM={bpco:['LAMA','LABA','LABALAMA','LABAICS','TRIPLA'],asma:['ICS','ICSLABA','MART','TRIPLA_A']};
+const PSEL={bpco:'LABALAMA',asma:'ICSLABA'};
+const PNOTE='Elenco indicativo dei principi attivi e delle combinazioni disponibili in Italia, tratto da schede tecniche EMA/AIFA e prontuari; la disponibilità del singolo prodotto va verificata. Le dosi indicate sono quelle degli adulti: verifica sempre la scheda tecnica del prodotto, la rimborsabilità e le eventuali limitazioni regionali di prescrizione.';
+function prontCard(d){
+  return '<section class="card pront" id="pr-'+d+'"><h2>Principi attivi, combinazioni e posologia</h2><div class="pchips" role="group" aria-label="Classe di farmaci"></div><div class="pbody" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">'+PNOTE+'</p></section>';
+}
+function renderPront(d){
+  const c=E('#pr-'+d);if(!c)return;
+  const sel=PSEL[d];
+  E('.pchips',c).innerHTML=PDOM[d].map(k=>'<button type="button" class="pchip" data-pc="'+k+'" data-pd="'+d+'" aria-pressed="'+(k===sel)+'">'+PR[k].t+'</button>').join('');
+  const x=PR[sel];
+  E('.pbody',c).innerHTML='<p class="pnote">'+x.note+'</p><div style="overflow-x:auto"><table class="ptbl"><tr><th>Principio attivo (dosaggio)</th><th>Dispositivo</th><th>Posologia (adulto)</th></tr>'+x.rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table></div>';
+}
+function prodClasses(d,big){
+  const b=big||'';
+  if(d==='bpco'){
+    if(/LABA \+ LAMA \+ ICS|triplice/i.test(b))return['TRIPLA'];
+    if(/LABA \+ LAMA/.test(b))return['LABALAMA'];
+    if(/^LAMA/.test(b))return['LAMA'];
+    return[];
+  }
+  if(/formoterolo|MART/i.test(b))return['MART','ICSLABA'];
+  if(/ICS-LABA/.test(b))return['ICSLABA'];
+  if(/^ICS/.test(b))return['ICS'];
+  if(/Invio/.test(b))return['ICSLABA','TRIPLA_A'];
+  return[];
+}
+function openPront(d,k){
+  PSEL[d]=k;renderPront(d);
+  const c=E('#pr-'+d);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
 /* ============ rendering ============ */
 const SIDE=`<div class="col side"><div class="col alerts" style="gap:10px" aria-live="polite"></div>
  <section class="card esito" aria-live="polite"><h2>Esito</h2><div class="head"></div><div class="extra"></div></section>
- <section class="card regc" aria-live="polite"><h2 class="regt"></h2><p class="dose-big"><span class="n"></span></p><table class="kv"></table></section>
+ <section class="card regc" aria-live="polite"><h2 class="regt"></h2><p class="dose-big"><span class="n"></span></p><table class="kv"></table><div class="prodlink" hidden></div></section>
  <section class="card rxc"><h2>Come prescriverla</h2><ul class="plain rx"></ul></section>
  <section class="card todoc"><h2>Da fare e controlli</h2><ul class="plain chk todo"></ul></section>
  <section class="card"><h2>Testo per la cartella</h2><textarea class="summary" readonly aria-label="Testo da copiare"></textarea>
@@ -455,10 +550,10 @@ function build(){
   const host=E('#tools');host.innerHTML='';
   Object.keys(TOOLS).forEach(id=>{
     const t=TOOLS[id],d=document.createElement('div');d.className='tool';d.id='t-'+id;
-    d.innerHTML='<div class="grid"><div class="col left">'+t.left()+(id==='asma-terapia'?EXTRA_ASMA:'')+'</div>'+SIDE+'</div>';
+    d.innerHTML='<div class="grid"><div class="col left">'+t.left()+(id==='asma-terapia'?EXTRA_ASMA:'')+'</div>'+SIDE+'</div>'+(/-terapia$/.test(id)?prontCard(id.split('-')[0]):'');
     host.appendChild(d);
   });
-  applyVis();showCurrent();renderAll();
+  applyVis();showCurrent();renderAll();renderPront('bpco');renderPront('asma');
 }
 function applyVis(){
   document.querySelectorAll('[data-show]').forEach(e=>{const[k,v]=e.dataset.show.split('=');e.classList.toggle('vis',String(S[k])===v);});
@@ -482,6 +577,8 @@ function paint(id){
   g('.regt').textContent=t.title.reg;
   g('.dose-big .n').textContent=r.reg.big;
   g('.kv').innerHTML=r.reg.rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('');
+  const pl=g('.prodlink');
+  if(pl){const dm=id.split('-')[0],cl=/-terapia$/.test(id)?prodClasses(dm,r.reg.big):[];pl.hidden=!cl.length;pl.innerHTML=cl.map(k=>'<button type="button" class="btn small ghost" data-pc="'+k+'" data-pd="'+dm+'">Principi attivi: '+PR[k].t+'</button>').join('');}
   g('.rx').innerHTML=(r.rx||[]).map(x=>'<li>'+x+'</li>').join('');
   g('.todo').innerHTML=(r.todo||[]).map(x=>'<li>'+x+'</li>').join('');
   g('textarea').value=r.text||'';
@@ -514,6 +611,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pc){openPront(b.dataset.pd,b.dataset.pc);return;}
   const sg=b.closest('[data-seg]');
   if(sg){const k=sg.dataset.seg;S[k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(/^b_q\d$/.test(k))syncCat();applyVis();renderAll();return;}
   if(b.classList.contains('copy')){const ta=E('textarea',b.closest('.card'));ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).catch(()=>document.execCommand('copy')).finally(()=>{E('.cm',b.closest('.card')).textContent='Testo copiato.';});return;}
