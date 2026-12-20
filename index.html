@@ -159,6 +159,18 @@ ul.plain{margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:6p
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.tool.on{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
 
+
+.qcard{gap:0}
+.qcard>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:44px}
+.qcard>summary::-webkit-details-marker{display:none}
+.qcard>summary h2{margin:0;flex:1 1 auto;min-width:0}
+.qcard>summary::after{content:"Apri ▾";margin-left:auto;font-size:.88rem;font-weight:600;color:var(--accent)}
+.qcard[open]>summary::after{content:"Chiudi ▴"}
+.qsum{padding:5px 11px;border-radius:999px;font-size:.84rem;font-weight:600;background:var(--line);color:var(--muted)}
+.qsum.hi{background:var(--warn-soft);color:var(--warn)}.qsum.lo{background:var(--ok-soft);color:var(--ok)}
+.qsum{white-space:nowrap}.qcard>summary::after{white-space:nowrap}
+@media(max-width:640px){.qcard>summary::after{content:"▾"!important;font-size:1.1rem}.qcard[open]>summary::after{content:"▴"!important}.qcard>summary h2{flex-wrap:wrap}}
+.qbody{display:flex;flex-direction:column;gap:12px;margin-top:14px}
 /* prontuario inalatori */
 .pront{margin-top:18px}
 .pchips{display:flex;flex-wrap:wrap;gap:8px}
@@ -249,6 +261,7 @@ const CAT=[
  ['Sicurezza nell\'uscire di casa','Mi sento sicuro','Non mi sento per niente sicuro'],
  ['Sonno','Dormo profondamente','Non dormo bene a causa della malattia'],
  ['Energia','Ho molta energia','Non ho nessuna energia']];
+const qcard=(i,t,body,sid)=>'<details class="card qcard"><summary><h2><span class="step">'+i+'</span>'+t+'</h2><span class="qsum" id="'+sid+'">Non compilato</span></summary><div class="qbody">'+body+'</div></details>';
 const mmBlock=()=>'<div class="rows">'+MM.map(r=>'<label class="row"><input type="radio" name="mm" data-k="b_mmrc" value="'+r[0]+'"'+(String(S.b_mmrc)===r[0]?' checked':'')+'><span class="gr">'+r[0]+'</span><span class="txt">'+r[1]+'</span></label>').join('')+'</div><div class="chip" id="chip_mm">Non compilato</div>';
 const catBlock=()=>'<p class="scalehint">Per ogni voce scegli da 0 a 5: <b>0</b> = situazione migliore, <b>5</b> = peggiore.</p><div class="prog"><i id="prog_cat"></i></div>'+CAT.map((c,i)=>'<div class="cat"><div class="t"><span>'+(i+1)+'</span>'+c[0]+'</div>'+seg('b_q'+(i+1),[0,1,2,3,4,5].map(v=>[v,v]))+'<div class="ends"><span>0 · '+c[1]+'</span><span>5 · '+c[2]+'</span></div></div>').join('')+'<div class="chip" id="chip_cat">0 / 8 voci compilate</div>'+num('b_caat','Hai già il punteggio totale? Inseriscilo qui','0–40','min="0" max="40"');
 
@@ -256,8 +269,8 @@ const catBlock=()=>'<p class="scalehint">Per ogni voce scegli da 0 a 5: <b>0</b>
 const TOOLS={
  'bpco-terapia':{left:()=>
    card(1,'Diagnosi',sel('b_spiro','Spirometria con VEMS/CVF < 0,7 post-broncodilatatore',[['si','Sì, confermata'],['no','No / non eseguita']])+num('b_fev1','VEMS % predetto (post-BD)','es. 58','min="10" max="130"'))+
-   card(2,'Dispnea · <span class="tn">mMRC</span>',lbl('Scegli la frase che descrive meglio il paziente')+mmBlock()+'<p class="hint">Basta uno dei due questionari (mMRC o CAT). Se li compili entrambi, conta il risultato più alto.</p>')+
-   card(3,'Sintomi · CAT (COPD Assessment Test)',catBlock())+
+   qcard(2,'Dispnea · <span class="tn">mMRC</span>',lbl('Scegli la frase che descrive meglio il paziente')+mmBlock()+'<p class="hint">Basta uno dei due questionari (mMRC o CAT). Se li compili entrambi, conta il risultato più alto.</p>','sum_mm')+
+   qcard(3,'Sintomi · CAT (COPD Assessment Test)',catBlock(),'sum_cat')+
    card(4,'Rischio',  '<div class="fields">'+sel('b_exac','Riacutizzazioni moderate/gravi (ultimo anno)',[['0','0'],['1','1'],['2','≥ 2']])+sel('b_hosp','Ricoveri per riacutizzazione',[['0','0'],['1','≥ 1']])+'</div>')+
    card(5,'Profilo per l\'ICS','<div class="fields">'+num('b_eos','Eosinofili (cell/µL)','es. 250','min="0" step="10"')+sel('b_asm','Storia di asma',[['no','No'],['si','Sì']])+sel('b_pneu','Polmoniti ricorrenti',[['no','No'],['si','Sì']])+sel('b_br','Bronchite cronica',[['no','No'],['si','Sì']])+'</div>')+
    card(6,'Terapia attuale',sel('b_th','Mantenimento in corso',[['none','Nessuna / solo SABA'],['single','LABA o LAMA'],['dual','LABA + LAMA'],['laba_ics','LABA + ICS'],['triple','LABA + LAMA + ICS']])),
@@ -609,6 +622,8 @@ function chips(){
     else if(has(c)){cc.className='chip'+(c>=10?' hi':' lo');cc.textContent='CAT '+c+' / 40 (inserito a mano) · '+(c>=10?'molti sintomi (≥ 10)':'pochi sintomi (< 10)');}
     else{cc.className='chip';cc.textContent='0 / 8 voci compilate';}
   }
+  const sm=E('#sum_mm');if(sm){sm.className='qsum'+(has(m)?(m>=2?' hi':' lo'):'');sm.textContent=has(m)?'mMRC '+m:'Non compilato';}
+  const sc=E('#sum_cat');if(sc){const tot=k===8?t:(has(c)?c:null);sc.className='qsum'+(k===8||has(c)?(tot>=10?' hi':' lo'):'');sc.textContent=k===8?'CAT '+t+' / 40':(has(c)&&k===0?'CAT '+c+' / 40':(k>0?k+' / 8 voci':'Non compilato'));}
   const pg=E('#prog_cat');if(pg)pg.style.width=(k/8*100)+'%';
 }
 function renderAll(){chips();Object.keys(TOOLS).forEach(paint);}
