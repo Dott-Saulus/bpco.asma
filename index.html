@@ -163,6 +163,7 @@ ul.plain{margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:6p
 .pront{margin-top:18px}
 .pchips{display:flex;flex-wrap:wrap;gap:8px}
 .pchip{font:inherit;font-weight:600;font-size:.93rem;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;min-height:42px}
+.pchip.rec{border-color:var(--accent);color:var(--accent)}
 .pchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .ptbl{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
 .ptbl th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -505,29 +506,38 @@ const PDOM={bpco:['LAMA','LABA','LABALAMA','LABAICS','TRIPLA'],asma:['ICS','ICSL
 const PSEL={bpco:'LABALAMA',asma:'ICSLABA'};
 const PNOTE='Elenco indicativo dei principi attivi e delle combinazioni disponibili in Italia, tratto da schede tecniche EMA/AIFA e prontuari; la disponibilità del singolo prodotto va verificata. Le dosi indicate sono quelle degli adulti: verifica sempre la scheda tecnica del prodotto, la rimborsabilità e le eventuali limitazioni regionali di prescrizione.';
 function prontCard(d){
-  return '<section class="card pront" id="pr-'+d+'"><h2>Principi attivi, combinazioni e posologia</h2><div class="pchips" role="group" aria-label="Classe di farmaci"></div><div class="pbody" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">'+PNOTE+'</p></section>';
+  return '<section class="card pront" id="pr-'+d+'"><h2>Principi attivi, combinazioni e posologia</h2><p class="hint phint"></p><div class="pchips" role="group" aria-label="Classe di farmaci"></div><div class="pbody" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">'+PNOTE+'</p></section>';
 }
 function renderPront(d){
   const c=E('#pr-'+d);if(!c)return;
+  const rec=PFILL[d]?PREC[d]:null;
+  c.hidden=!!(rec&&!rec.length);
+  if(c.hidden)return;
+  const list=rec||PDOM[d];
+  if(!list.includes(PSEL[d]))PSEL[d]=list[0];
   const sel=PSEL[d];
-  E('.pchips',c).innerHTML=PDOM[d].map(k=>'<button type="button" class="pchip" data-pc="'+k+'" data-pd="'+d+'" aria-pressed="'+(k===sel)+'">'+PR[k].t+'</button>').join('');
+  E('.pchips',c).innerHTML=list.map(k=>'<button type="button" class="pchip" data-pc="'+k+'" data-pd="'+d+'" aria-pressed="'+(k===sel)+'">'+PR[k].t+'</button>').join('');
+  E('.pchips',c).hidden=list.length<2;
+  E('.phint',c).textContent=rec?'Classe proposta dall\'app per questo paziente.':'Strumento non compilato: scegli una classe per consultare principi attivi e posologia.';
   const x=PR[sel];
   E('.pbody',c).innerHTML='<p class="pnote">'+x.note+'</p><div style="overflow-x:auto"><table class="ptbl"><tr><th>Principio attivo (dosaggio)</th><th>Dispositivo</th><th>Posologia (adulto)</th></tr>'+x.rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table></div>';
 }
 function prodClasses(d,big){
   const b=big||'';
+  if(/^Continua/.test(b))return[];
   if(d==='bpco'){
     if(/LABA \+ LAMA \+ ICS|triplice/i.test(b))return['TRIPLA'];
     if(/LABA \+ LAMA/.test(b))return['LABALAMA'];
     if(/^LAMA/.test(b))return['LAMA'];
     return[];
   }
-  if(/formoterolo|MART/i.test(b))return['MART','ICSLABA'];
+  if(/MART/.test(b))return['MART'];
   if(/ICS-LABA/.test(b))return['ICSLABA'];
+  if(/formoterolo/i.test(b))return['MART'];
   if(/^ICS/.test(b))return['ICS'];
-  if(/Invio/.test(b))return['ICSLABA','TRIPLA_A'];
   return[];
 }
+const PREC={bpco:[],asma:[]},PLAST={bpco:'',asma:''},PFILL={bpco:false,asma:false};
 function openPront(d,k){
   PSEL[d]=k;renderPront(d);
   const c=E('#pr-'+d);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
@@ -570,7 +580,7 @@ function paint(id){
   g('.alerts').innerHTML=(r.alerts||[]).map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
   const hasR=!r.empty;
   ['.regc','.rxc','.todoc'].forEach(s=>g(s).hidden=!(hasR&&r.reg));
-  if(r.empty){g('.esito').className='card esito';g('.head').innerHTML='<p class="hint">'+r.empty+'</p>';g('.extra').innerHTML='';g('textarea').value='';return;}
+  if(r.empty){if(/-terapia$/.test(id)){const dm=id.split('-')[0];PREC[dm]=[];PLAST[dm]='';PFILL[dm]=false;renderPront(dm);}g('.esito').className='card esito';g('.head').innerHTML='<p class="hint">'+r.empty+'</p>';g('.extra').innerHTML='';g('textarea').value='';return;}
   g('.esito').className='card esito '+(r.head.cls||'');
   g('.head').innerHTML='<div class="score">'+ring(String(r.head.big),r.head.ring)+'<div class="score-lab"><span class="score-title">'+r.head.pill+'</span><span class="score-sub">'+r.head.sub+'</span></div></div>';
   g('.extra').innerHTML=r.extra||'';
@@ -578,7 +588,7 @@ function paint(id){
   g('.dose-big .n').textContent=r.reg.big;
   g('.kv').innerHTML=r.reg.rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('');
   const pl=g('.prodlink');
-  if(pl){const dm=id.split('-')[0],cl=/-terapia$/.test(id)?prodClasses(dm,r.reg.big):[];pl.hidden=!cl.length;pl.innerHTML=cl.map(k=>'<button type="button" class="btn small ghost" data-pc="'+k+'" data-pd="'+dm+'">Principi attivi: '+PR[k].t+'</button>').join('');}
+  if(pl){const dm=id.split('-')[0],cl=/-terapia$/.test(id)?prodClasses(dm,r.reg.big):[];pl.hidden=!cl.length;if(/-terapia$/.test(id)){const key=cl.join();PREC[dm]=cl;const pf=Object.keys(DEF).some(k=>k.startsWith(dm==='bpco'?'b_':'a_')&&S[k]!==DEF[k]);PFILL[dm]=pf;if(key!==PLAST[dm]){PLAST[dm]=key;if(cl.length)PSEL[dm]=cl[0];}renderPront(dm);}pl.innerHTML=cl.map(k=>'<button type="button" class="btn small ghost" data-pc="'+k+'" data-pd="'+dm+'">Principi attivi: '+PR[k].t+'</button>').join('');}
   g('.rx').innerHTML=(r.rx||[]).map(x=>'<li>'+x+'</li>').join('');
   g('.todo').innerHTML=(r.todo||[]).map(x=>'<li>'+x+'</li>').join('');
   g('textarea').value=r.text||'';
